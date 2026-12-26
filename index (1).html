@@ -1,0 +1,186 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Искра — мессенджер</title>
+<meta name="claude:search" content="Демо мессенджера «Искра» на чёрном фоне: вход по номеру, чаты, контакты, поиск по юзернейму, маркет подарков, юзернеймов и номеров, профиль со значками, песней и QR-кодом. Данные хранятся в Firebase.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#000;color:#fff;font:16px/1.45 system-ui,sans-serif}
+#app{max-width:420px;height:100%;margin:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;gap:12px;align-items:center}header b{font-size:22px;flex:1}
+#v{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px}#v>*{flex:none}
+button,input,select{font:inherit;color:#fff;background:#15151c;border:1px solid #2a2a36;border-radius:14px;padding:11px 14px;min-width:0}
+button{cursor:pointer}.go{background:linear-gradient(100deg,#7b3cff,#ff3d81);border:0;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.ava{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7b3cff,#ff3d81) center/cover;display:grid;place-items:center;flex:none;font-weight:700}
+.big{width:96px;height:96px;font-size:36px;margin:-58px auto 0;border:4px solid #000}
+.ban{height:120px;border-radius:18px;background:linear-gradient(120deg,#21105c,#7b3cff,#ff3d81) center/cover}
+.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{background:#15151c;border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.g{font-size:52px;height:86px;animation:f 2.4s ease-in-out infinite}.g svg{height:86px}
+@keyframes f{50%{transform:translateY(-6px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.g{animation:none}}
+.msg{align-self:flex-end;background:#6b32e8;padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%;overflow-wrap:anywhere}
+nav{display:flex;gap:4px}nav button{flex:1;font-size:13px;padding:10px 2px}nav .on{border-color:#ff3d81}
+#qr{background:#fff;padding:10px;border-radius:12px;align-self:center}
+audio{width:100%}label{font-size:13px;color:#aaa}label input:not([type=checkbox]){display:block;width:100%}
+body{background:radial-gradient(90% 45% at 0 0,#2a0f66aa,transparent),radial-gradient(80% 40% at 100% 100%,#66103faa,transparent),#000}
+header b,h1{background:linear-gradient(90deg,#fff,#c6a8ff,#ff8ab5);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:42px;margin:0 0 14px}
+.logo{width:110px;height:110px;margin:8vh auto 0;flex:none;background:linear-gradient(135deg,#ffc83d,#ff3d81,#7b3cff);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+button,input,select{background:#ffffff0d;border-color:#ffffff1c}
+button.go{background:linear-gradient(100deg,#7b3cff,#ff3d81)}
+button:disabled{opacity:.4}
+.card{background:linear-gradient(160deg,#ffffff17,#ffffff05);border:1px solid #ffffff1c}
+.r2{border-color:#7b8cff88;box-shadow:inset 0 -30px 40px -20px #4050ff55}
+.r3{border-color:#ffc83daa;box-shadow:inset 0 -30px 40px -20px #ffb00066}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips:empty{display:none}
+nav{background:#ffffff0d;border-radius:22px;padding:5px}nav button{border-color:transparent;background:none}
+nav button.on{background:linear-gradient(100deg,#7b3cff,#ff3d81)}
+.box{display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:26px;background:#ffffff0a;border:1px solid #ffffff1f;box-shadow:0 0 60px -20px #7b3cff}
+.box label{display:flex;flex-direction:column;gap:4px}.box label input{width:100%;font-size:16px;color:#fff}.box [hidden]{display:none}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.bar{height:4px;border-radius:4px;background:#ffffff1a}.bar i{display:block;height:100%;width:0;border-radius:4px}
+.box .link{background:none;border:0;padding:0;font-size:13px;color:#aaa;align-self:flex-end}
+.err{margin:0;min-height:22px;color:#ff8a9c;text-align:center}
+.sub{margin:-10px 0 8px;color:#aaa}
+.spin{margin-top:3vh;animation:s 8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.msg.in{align-self:flex-start;background:#22222e;border-radius:16px 16px 16px 4px}#msgs{display:flex;flex-direction:column;gap:8px}
+</style></head><body><div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword as signUp,signInWithEmailAndPassword as signIn,signOut,onAuthStateChanged,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,onSnapshot,writeBatch,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app_=initializeApp({apiKey:"AIzaSyCuVErfW5r5omdiSk04uVkUHmIjta3n-3U",authDomain:"iskra-507d0.firebaseapp.com",projectId:"iskra-507d0",storageBucket:"iskra-507d0.firebasestorage.app",messagingSenderId:"334638578502",appId:"1:334638578502:web:69ecce28596a1982940347"});
+const au=getAuth(app_),fs=getFirestore(app_);
+let all={},me=null,isAdmin=false,tab='Чаты',peer=null,note='',offU=null,offM=null,msgs=[],busy=false;
+const db=()=>all;
+const fail_=()=>{note='Не получилось сохранить. Проверьте правила и интернет.';draw()};
+function commit(id,t){const old=all[id],b=writeBatch(fs),ch={};
+ for(const k in t)if(JSON.stringify(t[k])!==JSON.stringify(old[k]))ch[k]=t[k];
+ if(!Object.keys(ch).length)return draw();
+ t.names.filter(n=>!old.names.includes(n)).forEach(n=>b.set(doc(fs,'usernames',n),{uid:id}));
+ b.update(doc(fs,'users',id),ch);b.commit().catch(fail_);draw()}
+const mod=f=>{const t=structuredClone(all[me]);f(t);commit(me,t)};
+const E=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const btn=(t,f,c='')=>E('button',{textContent:t,onclick:f,className:c});
+const inp=(ph,type='text')=>E('input',{placeholder:ph,type,ariaLabel:ph});
+const BEAR='<svg viewBox="0 0 100 100"><defs><radialGradient id="b" cx=".35" cy=".3"><stop stop-color="#e8b075"/><stop offset="1" stop-color="#7a431d"/></radialGradient></defs><g fill="url(#b)"><circle cx="28" cy="20" r="12"/><circle cx="72" cy="20" r="12"/><ellipse cx="50" cy="72" rx="28" ry="26"/><circle cx="21" cy="66" r="11"/><circle cx="79" cy="66" r="11"/><circle cx="32" cy="92" r="11"/><circle cx="68" cy="92" r="8"/><circle cx="50" cy="38" r="28"/></g><ellipse cx="50" cy="48" rx="13" ry="10" fill="#f3d3ac"/><g fill="#201008"><circle cx="40" cy="34" r="4"/><circle cx="60" cy="34" r="4"/><ellipse cx="50" cy="44" rx="5" ry="3.500"/></g><path d="M50 66l-14-7v15zM50 66l14-7v15z" fill="#ff3d81"/></svg>';
+const GIFTS={'Мишка':[BEAR,100]};
+'💖Сердце 🎂Торт 🚀Ракета 💎Алмаз 🌹Роза 🌷Тюльпан 🌻Подсолнух 🌸Сакура 🍀Клевер 🌵Кактус 🎄Ёлка 🍄Гриб 🐶Щенок 🐱Котёнок 🦊Лиса 🐼Панда 🐨Коала 🐯Тигр 🦁Лев 🐸Лягушка 🐵Обезьянка 🐧Пингвин 🦉Сова 🦄Единорог 🐉Дракон 🐬Дельфин 🐳Кит 🐙Осьминог 🦋Бабочка 🐢Черепаха 🐰Зайчик 🐹Хомяк 🦅Орёл 🦜Попугай 🦩Фламинго 🦈Акула 🍎Яблоко 🍓Клубника 🍒Вишня 🍉Арбуз 🍍Ананас 🥑Авокадо 🍕Пицца 🍔Бургер 🍣Суши 🍩Пончик 🍪Печенье 🍫Шоколад 🍭Леденец 🍦Мороженое 🧁Кекс ☕Кофе 🧋Баббл-ти 🍿Попкорн ⚽Мяч 🏀Баскетбол 🎾Теннис 🥊Перчатка 🏆Кубок 🥇Медаль 🎮Геймпад 🎲Кубик 🎯Мишень 🎸Гитара 🎹Пианино 🎧Наушники 🎤Микрофон 🎨Палитра 📷Камера 📱Телефон 💻Ноутбук ⌚Часы 🕶Очки 👟Кроссовок 🎩Цилиндр 💍Кольцо 👜Сумка 🚗Машина 🏎Болид 🚁Вертолёт 🛥Яхта 🏰Замок 🏝Остров 🌋Вулкан 🌈Радуга ⭐Звезда 🌙Луна 🪐Сатурн ☄Комета 🔥Огонь ⚡Молния 🔮Шар 🎁Сюрприз 🎈Шарик 🎆Салют 🧸Плюшка 👻Призрак 🤖Робот 🍇Виноград'.split(' ').forEach((s,i)=>{const [icon,...n]=[...s.replace('\uFE0F','')];GIFTS[n.join('')]=[icon,25+(i*37)%96*5]});
+let cat='Подарки',find='';
+const BADGES={'Мажор':'💸','Лучший друг':'🤝','Корона':'👑'};
+const LOTS=[...['boss','star','king','queen','legend','ninja','vip','alpha','wolf','moon','cyber','gold'].map((n,i)=>['user',n,200+i*25]),['phone','+7 777 777 77 77',600],['phone','+888 0101',400],...['111 11 11','222 22 22','555 55 55','900 90 90','123 45 67','000 77 77'].map((n,i)=>['phone','+7 999 '+n,350+i*50])];
+const gift=n=>E('div',{className:'g',innerHTML:GIFTS[n][0]});
+const marks=u=>u.badges.map(b=>BADGES[b]).join('');
+const ava=(u,c='')=>{const a=E('div',{className:'ava '+c,textContent:u.avatar?'':u.name[0].toUpperCase()});if(u.avatar)a.style.backgroundImage=`url(${u.avatar})`;return a};
+const row=(u,sub,f)=>E('button',{className:'row',onclick:f},ava(u),E('div',{},E('b',{textContent:u.name+' '+marks(u)}),E('div',{textContent:sub})));
+const go=(t,p=null)=>open_(t,p);
+
+let isReg=true;
+function auth(app){
+ const ph=inp('+7 900 123 45 67','tel'),un=inp('Имя пользователя'),pw=inp('Пароль, от 6 символов','password');
+ const m=E('p',{className:'err',role:'alert',textContent:note}),seg=E('div',{className:'seg'}),send=E('button',{className:'go'});
+ const field=(t,i)=>E('label',{},t,i),pf=field('Номер телефона',ph),uf=field('Имя пользователя',un);
+ const set=r=>{isReg=r;pf.hidden=!r;send.textContent=r?'Создать аккаунт':'Войти';[...seg.children].forEach((x,i)=>x.className=(i===0)===r?'go':'')};
+ seg.append(E('button',{type:'button',textContent:'Регистрация',onclick:()=>set(true)}),E('button',{type:'button',textContent:'Вход',onclick:()=>set(false)}));
+ const f=E('form',{className:'box',noValidate:true},seg,uf,pf,field('Пароль',pw),m,send);
+ f.onsubmit=async e=>{e.preventDefault();
+  const name=un.value.trim().replace('@','').toLowerCase(),num='+'+ph.value.replace(/\D/g,''),mail=name+'@iskra.app';
+  if(!/^[a-z0-9_]{3,20}$/.test(name)||pw.value.length<6)return m.textContent='Имя: 3–20 латинских букв или цифр. Пароль: от 6 символов.';
+  if(isReg&&num.length<11)return m.textContent='Проверьте номер телефона.';
+  send.disabled=true;busy=isReg;m.textContent='Подождите…';
+  try{
+   if(!isReg)await signIn(au,mail,pw.value);
+   else{const {user}=await signUp(au,mail,pw.value);
+    const b=writeBatch(fs);b.set(doc(fs,'usernames',name),{uid:user.uid});
+    b.set(doc(fs,'users',user.uid),{name,names:[name],phone:num,phones:[num],stars:1000,gifts:[],badges:[],contacts:[],bio:''});
+    try{await b.commit()}catch(x){await deleteUser(user);throw {code:'юзернейм занят'}}
+    busy=false;start(user)}
+  }catch(x){busy=false;note={'auth/email-already-in-use':'Это имя занято.','auth/invalid-credential':'Неверное имя или пароль.'}[x.code]||'Не получилось: '+(x.code||x.message);draw()}
+ };
+ set(isReg);
+ app.append(E('div',{id:'v'},E('div',{className:'logo spin'}),E('h1',{className:'c',textContent:'Искра'}),f));
+}
+async function start(user){
+ isAdmin=(await getDoc(doc(fs,'usernames','lskraadmindev')).catch(()=>null))?.data()?.uid===user.uid;
+ offU?.();offU=onSnapshot(collection(fs,'users'),s=>{const first=!me;all={};s.forEach(x=>all[x.id]=x.data());
+  if(!all[user.uid])return;me=user.uid;
+  if(first){note='';draw()}else if(!['INPUT','SELECT'].includes(document.activeElement?.tagName))draw()},fail_);
+}
+function open_(t,p){offM?.();offM=null;msgs=[];
+ if(p){const chat=[me,p].sort().join('_');offM=onSnapshot(query(collection(fs,'chats',chat,'messages'),orderBy('ts')),s=>{msgs=s.docs.map(x=>x.data());paint()},fail_)}
+ tab=t;peer=p;note='';draw()}
+function paint(){const box=document.getElementById('msgs');if(!box)return;box.textContent='';
+ msgs.forEach(x=>box.append(E('div',{className:'msg'+(x.from===me?'':' in'),textContent:x.text})));box.parentNode.scrollTop=1e9}
+
+function draw(){
+ const app=document.getElementById('app'),old=document.getElementById('v'),at=old&&old.dataset.k===tab+cat?old.scrollTop:0;app.textContent='';
+ queueMicrotask(()=>{const n=document.getElementById('v');if(n){n.dataset.k=tab+cat;if(!peer)n.scrollTop=at}});
+ if(!me)return auth(app);
+ const d=db(),u=d[me],v=E('div',{id:'v'});
+ const head=E('header',{});if(isAdmin)head.append(btn('☰',()=>go('Управление')));
+ head.append(E('b',{textContent:peer?'@'+d[peer].name:tab}),E('span',{textContent:'⭐ '+u.stars}));
+ app.append(head,v);if(note)v.append(E('p',{textContent:note}));
+ const list=ids=>ids.forEach(i=>v.append(row(d[i],d[i].phone,()=>go(tab,i))));
+ if(peer){
+  const p=d[peer],t=inp('Сообщение');
+  v.append(btn(u.contacts.includes(peer)?'✓ В контактах':'Добавить в контакты',()=>mod(x=>{if(!x.contacts.includes(peer))x.contacts.push(peer)})),
+   E('div',{className:'c',textContent:p.gifts.join(', ')}));
+  v.append(E('div',{id:'msgs'}));queueMicrotask(paint);
+  const f=E('form',{style:'display:flex;gap:6px'},t,E('button',{textContent:'➤',className:'go'}));t.style.flex=1;
+  f.onsubmit=e=>{e.preventDefault();const text=t.value.trim();if(!text)return;t.value='';addDoc(collection(fs,'chats',[me,peer].sort().join('_'),'messages'),{from:me,text,ts:serverTimestamp()}).catch(fail_)};
+  app.append(f);
+ }else if(tab==='Чаты')list([me,...u.contacts.filter(i=>d[i]),...Object.keys(d).filter(i=>i!==me&&!u.contacts.includes(i))]);
+ else if(tab==='Контакты'){
+  const q=inp('Поиск по юзернейму'),out=E('div',{});
+  q.oninput=()=>{const s=q.value.replace('@','').toLowerCase();out.textContent='';
+   const ids=s?Object.keys(d).filter(i=>d[i].names.some(n=>n.includes(s))):u.contacts;
+   ids.forEach(i=>out.append(row(d[i],d[i].phone,()=>go(tab,i))));if(!ids.length)out.textContent='Никого не найдено.'};
+  v.append(q,out);q.oninput();
+ }else if(tab==='Маркет'){
+  const g=E('div',{className:'grid'}),q=inp('Найти в маркете'),chips=E('div',{className:'chips'});q.value=find;
+  const buy=(cost,f)=>()=>{note=u.stars<cost?'Не хватает звёзд.':'Куплено!';if(u.stars>=cost)mod(x=>{x.stars-=cost;f(x)});else draw()};
+  ['Подарки','Юзернеймы','Номера'].forEach(c=>chips.append(btn(c,()=>{cat=c;find='';note='';draw()},c===cat?'go':'')));
+  const fill=()=>{g.textContent='';const f=find.toLowerCase();
+   if(cat==='Подарки')Object.entries(GIFTS).forEach(([n,[,c]])=>{if(n.toLowerCase().includes(f))g.append(E('div',{className:'card r'+(c>400?3:c>200?2:1)},gift(n),E('b',{textContent:n}),btn('⭐ '+c,buy(c,x=>x.gifts.push(n)),'go')))});
+   else LOTS.filter(l=>l[0]===(cat==='Номера'?'phone':'user')&&l[1].includes(f)).forEach(([k,val,c])=>{const key=k==='user'?'names':'phones',sold=Object.values(d).some(x=>x[key].includes(val));
+    const b=btn(u[key].includes(val)?'✓ Ваш':sold?'Продано':'⭐ '+c,buy(c,x=>{x[key].push(val);x[k==='user'?'name':'phone']=val;note='Куплено! '+(k==='user'?'@':'')+val+' теперь в вашем профиле.'}),'go');b.disabled=sold;
+    g.append(E('div',{className:'card r2'},E('b',{textContent:k==='user'?'@'+val:val}),b))})};
+  q.oninput=()=>{find=q.value;fill()};fill();
+  v.append(chips,q,g);
+ }else if(tab==='Профиль'){
+  const ban=E('div',{className:'ban'});if(u.banner)ban.style.backgroundImage=`url(${u.banner})`;
+  const pick=(list,cur,key)=>{const w=E('div',{className:'chips'});if(list.length>1)w.append(E('b',{textContent:key==='name'?'Мои юзернеймы':'Мои номера',style:'width:100%'}));if(list.length>1)list.forEach(n=>w.append(btn(n,()=>mod(x=>x[key]=n),n===cur?'go':'')));return w};
+  const file=(text,accept,key,w)=>{const i=E('input',{type:'file',accept});i.onchange=()=>{const f=i.files[0];if(!f)return;
+    if(!w&&f.size>5e5){note='Песня должна быть меньше 500 КБ.';return draw()}
+    const r=new FileReader();r.onload=()=>{if(!w)return mod(x=>x[key]=r.result);
+     const im=new Image();im.onload=()=>{const c=E('canvas',{width:w,height:im.height*w/im.width});c.getContext('2d').drawImage(im,0,0,c.width,c.height);mod(x=>x[key]=c.toDataURL('image/jpeg',.8))};im.src=r.result};
+    r.readAsDataURL(f)};return E('label',{textContent:text},i)};
+  const bio=inp('О себе');bio.value=u.bio;bio.onchange=()=>mod(x=>x.bio=bio.value);
+  const g=E('div',{className:'grid'});u.gifts.forEach(n=>g.append(E('div',{className:'card'},gift(n),n)));
+  v.append(ban,ava(u,'big'),E('h2',{className:'c',textContent:'@'+u.name+' '+marks(u)}),E('div',{className:'c',textContent:u.phone}),
+   pick(u.names,u.name,'name'),pick(u.phones,u.phone,'phone'),bio);
+  if(u.song)v.append(E('audio',{controls:true,src:u.song}));
+  const qr=E('div',{id:'qr'});v.append(qr);
+  if(window.QRCode)new QRCode(qr,{text:'Iskra: @'+u.name,width:150,height:150});else qr.remove();
+  v.append(g,file('Аватарка','image/*','avatar',200),file('Баннер','image/*','banner',600),file('Песня в профиль (до 500 КБ)','audio/*','song'),btn('Выйти',()=>signOut(au)));
+ }else{
+  const who=E('select',{ariaLabel:'Пользователь'});Object.keys(d).forEach(i=>who.append(E('option',{value:i,textContent:'@'+d[i].name+' '+d[i].phone})));
+  const give=f=>{const k=who.value,t=structuredClone(d[k]),r=f(t,d);note=r||'Выдано.';if(!r||r==='Значки сняты.')commit(k,t);else draw();document.querySelector('select').value=k};
+  const num=inp('Новый номер','tel'),nm=inp('Новый юзернейм'),gs=E('select',{ariaLabel:'Подарок'});
+  Object.keys(GIFTS).forEach(n=>gs.append(E('option',{textContent:n})));
+  v.append(who,num,btn('Выдать номер',()=>give((t,a)=>{const p='+'+num.value.replace(/\D/g,'');if(p.length<4||Object.values(a).some(x=>x.phones.includes(p)))return'Номер пустой или занят.';t.phones.push(p);t.phone=p})),
+   nm,btn('Выдать юзернейм',()=>give((t,a)=>{const n=nm.value.trim().replace('@','').toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(n)||Object.values(a).some(x=>x.names.includes(n)))return'Юзернейм занят или неверный.';t.names.push(n);t.name=n})),
+   gs,btn('Выдать подарок',()=>give(t=>{t.gifts.push(gs.value)})));
+  const boxes=Object.keys(BADGES).map(b=>{const c=E('input',{type:'checkbox',value:b});v.append(E('div',{},E('label',{},c)));c.parentNode.style.display='inline';c.parentNode.append(' '+BADGES[b]+' '+b);return c});
+  v.append(btn('Выдать отмеченные значки',()=>give(t=>{t.badges=[...new Set([...t.badges,...boxes.filter(c=>c.checked).map(c=>c.value)])]}),'go'),
+   btn('Снять все значки',()=>give(t=>{t.badges=[];return'Значки сняты.'})));
+ }
+ app.append(E('nav',{},...['Чаты','Контакты','Маркет','Профиль'].map(t=>btn(t,()=>go(t),t===tab?'on':''))));
+}
+onAuthStateChanged(au,user=>{if(user){if(!busy)start(user)}else{offU?.();offM?.();me=null;peer=null;tab='Чаты';draw()}});
+draw();
+</script></body></html>
