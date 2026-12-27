@@ -4,92 +4,791 @@
 <meta name="claude:search" content="Демо мессенджера «Искра» на чёрном фоне: вход по номеру, чаты, контакты, поиск по юзернейму, маркет подарков, юзернеймов и номеров, профиль со значками, песней и QR-кодом. Данные хранятся в Firebase.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:#000;color:#fff;font:16px/1.45 system-ui,sans-serif}
-#app{max-width:420px;height:100%;margin:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;gap:12px;align-items:center}header b{font-size:22px;flex:1}
-#v{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px}#v>*{flex:none}
-button,input,select{font:inherit;color:#fff;background:#15151c;border:1px solid #2a2a36;border-radius:14px;padding:11px 14px;min-width:0}
-button{cursor:pointer}.go{background:linear-gradient(100deg,#7b3cff,#ff3d81);border:0;font-weight:700}
-.row{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
-.ava{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7b3cff,#ff3d81) center/cover;display:grid;place-items:center;flex:none;font-weight:700}
-.big{width:96px;height:96px;font-size:36px;margin:-58px auto 0;border:4px solid #000}
-.ban{height:120px;border-radius:18px;background:linear-gradient(120deg,#21105c,#7b3cff,#ff3d81) center/cover}
-.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.card{background:#15151c;border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.g{font-size:52px;height:86px;animation:f 2.4s ease-in-out infinite}.g svg{height:86px}
-@keyframes f{50%{transform:translateY(-6px) rotate(5deg)}}
-@media(prefers-reduced-motion:reduce){.g{animation:none}}
-.msg{align-self:flex-end;background:#6b32e8;padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%;overflow-wrap:anywhere}
-nav{display:flex;gap:4px}nav button{flex:1;font-size:13px;padding:10px 2px}nav .on{border-color:#ff3d81}
-#qr{background:#fff;padding:10px;border-radius:12px;align-self:center}
-audio{width:100%}label{font-size:13px;color:#aaa}label input:not([type=checkbox]){display:block;width:100%}
-body{background:radial-gradient(90% 45% at 0 0,#2a0f66aa,transparent),radial-gradient(80% 40% at 100% 100%,#66103faa,transparent),#000}
-header b,h1{background:linear-gradient(90deg,#fff,#c6a8ff,#ff8ab5);-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:42px;margin:0 0 14px}
-.logo{width:110px;height:110px;margin:8vh auto 0;flex:none;background:linear-gradient(135deg,#ffc83d,#ff3d81,#7b3cff);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
-button,input,select{background:#ffffff0d;border-color:#ffffff1c}
-button.go{background:linear-gradient(100deg,#7b3cff,#ff3d81)}
-button:disabled{opacity:.4}
-.card{background:linear-gradient(160deg,#ffffff17,#ffffff05);border:1px solid #ffffff1c}
-.r2{border-color:#7b8cff88;box-shadow:inset 0 -30px 40px -20px #4050ff55}
-.r3{border-color:#ffc83daa;box-shadow:inset 0 -30px 40px -20px #ffb00066}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips:empty{display:none}
-nav{background:#ffffff0d;border-radius:22px;padding:5px}nav button{border-color:transparent;background:none}
-nav button.on{background:linear-gradient(100deg,#7b3cff,#ff3d81)}
-.box{display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:26px;background:#ffffff0a;border:1px solid #ffffff1f;box-shadow:0 0 60px -20px #7b3cff}
-.box label{display:flex;flex-direction:column;gap:4px}.box label input{width:100%;font-size:16px;color:#fff}.box [hidden]{display:none}
-.seg{display:flex;gap:6px}.seg button{flex:1}
-.bar{height:4px;border-radius:4px;background:#ffffff1a}.bar i{display:block;height:100%;width:0;border-radius:4px}
-.box .link{background:none;border:0;padding:0;font-size:13px;color:#aaa;align-self:flex-end}
-.err{margin:0;min-height:22px;color:#ff8a9c;text-align:center}
-.sub{margin:-10px 0 8px;color:#aaa}
-.spin{margin-top:3vh;animation:s 8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}}
-.msg.in{align-self:flex-start;background:#22222e;border-radius:16px 16px 16px 4px}#msgs{display:flex;flex-direction:column;gap:8px}
-body{background:#000}
-header b,h1{background:none;color:#fff;letter-spacing:-.02em}
-.logo{background:#fff}
-button.go,nav button.on{background:#fff;color:#000;border:0}
-button,input,select,.card,.box{background:#0e0e0e;border-color:#333}
-.box{box-shadow:none}.r2,.r3{box-shadow:none;border-color:#fff}
-.ava,.ban{background-color:#333;background-image:linear-gradient(135deg,#555,#111)}
-.msg{background:#fff;color:#000}.msg.in{background:#1c1c1c;color:#fff}
-nav{background:#0e0e0e}nav button{font-size:12px;background:none}
-.my{--p:#d0bcff;--on:#381e72;--sc:#211f26;--hi:#36343b;--tx:#e6e0e9;--mu:#cac4d0;color:var(--tx)}
-.my .blob{width:96px;height:96px;margin:4vh 0 18px;border-radius:34% 66% 55% 45%/48% 40% 60% 52%;background:var(--p);color:var(--on);display:grid;place-items:center;font-size:48px;animation:blob 7s ease-in-out infinite alternate}
-@keyframes blob{to{border-radius:60% 40% 38% 62%/55% 62% 38% 45%}}
-@media(prefers-reduced-motion:reduce){.my .blob{animation:none}}
-.my h1{font-size:44px;font-weight:500;color:var(--tx);margin:0}
-.my .sub{margin:0 0 14px;color:var(--mu)}
-.my .box{background:var(--sc);border:0;border-radius:32px;padding:20px 16px;gap:14px}
-.my .seg{gap:2px}.my .seg button{background:var(--hi);border:0;border-radius:8px;min-height:48px}
-.my .seg button:first-child{border-radius:24px 8px 8px 24px}.my .seg button:last-child{border-radius:8px 24px 24px 8px}
-.my .seg button.go{background:var(--p);color:var(--on);border-radius:24px}
-.my .box label{background:var(--hi);border-radius:16px 16px 4px 4px;border-bottom:2px solid var(--mu);padding:8px 16px 4px;color:var(--mu);gap:0}
-.my .box label:focus-within{border-color:var(--p);color:var(--p)}
-.my .box label input{background:none;border:0;border-radius:0;padding:4px 0;outline:0;color:var(--tx)}
-.my .box .link{color:var(--p)}
-.my .box>button.go{background:var(--p);color:var(--on);border-radius:28px;min-height:56px;font-size:17px}
-.my .box>button.go:active{border-radius:16px}
-.my button:focus-visible{outline:3px solid var(--p);outline-offset:2px}
-.my .box [hidden]{display:none}
-.nft{width:100%;border-radius:12px;display:block}
-nav.tg{background:#fff;border-radius:40px;padding:5px;gap:0}
-nav.tg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border:0;border-radius:34px;background:none;color:#111}
-nav.tg button.on{background:#e8f4fd;color:#1e8fe1}
-nav.tg span,nav.tg svg{display:block;width:28px;height:28px}
-nav.tg small{font-size:13px;font-weight:600}
-nav.tg .mini{width:28px;height:28px;font-size:13px;color:#fff}
-.g img{width:80px;height:80px;object-fit:contain}
-.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{height:6px;flex:1;border-radius:6px;background:#36343b}.dots i.on{background:#d0bcff}.dots[hidden]{display:none}
-.two{display:flex;flex-direction:column;gap:14px}
-.my .box .link{align-self:center}
-.comp{display:flex;gap:5px}.comp input{flex:1;width:0}.comp button{padding:11px}
-.msg small{display:block;opacity:.6}.msg .q{border-left:3px solid;padding-left:6px}.msg img{max-width:100%;border-radius:10px;display:block}.msg audio{width:220px}
-.chips.mine{justify-content:flex-end}.meta{margin-left:auto;color:#999}.badge{background:#1e8fe1;border-radius:20px;padding:0 8px}
-.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;background:#fff!important;color:#000;z-index:20}
+/* ===== Единая дизайн-система «Искра» (Dark Glass / Material You) ===== */
+:root{
+  color-scheme:dark;
+  --bg:#09090d;
+  --bg-elevated:#111118;
+  --surface:rgba(255,255,255,0.045);
+  --surface-hover:rgba(255,255,255,0.08);
+  --surface-strong:rgba(22,22,30,0.82);
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.14);
+  --text:#f4f3f8;
+  --text-muted:#9a97ab;
+  --accent-1:#7c5cff;
+  --accent-2:#ff4d8d;
+  --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  --accent-soft:rgba(124,92,255,0.16);
+  --gold:#ffc857;
+  --blue:#5ea2ff;
+  --danger:#ff6b8a;
+  --online:#34d399;
+  --radius-sm:12px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --radius-xl:28px;
+  --shadow-lg:0 24px 64px rgba(0,0,0,0.65);
+  --font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+
+body{
+  background:
+    radial-gradient(65% 45% at 10% 0%,rgba(124,92,255,0.22),transparent 70%),
+    radial-gradient(60% 40% at 95% 100%,rgba(255,77,141,0.18),transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font:15px/1.45 var(--font);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Контейнер приложения */
+#app{
+  width:100%;
+  max-width:440px;
+  height:100%;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  position:relative;
+  background:rgba(12,12,18,0.55);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+
+@media(min-width:520px){
+  #app{
+    height:min(92vh,880px);
+    border-radius:32px;
+    border:1px solid var(--border-strong);
+    box-shadow:var(--shadow-lg),0 0 80px -30px rgba(124,92,255,0.35);
+    padding:16px 16px 14px;
+  }
+}
+
+/* ===== Кастомный скроллбар ===== */
+#v::-webkit-scrollbar{width:5px}
+#v::-webkit-scrollbar-track{background:transparent}
+#v::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:99px}
+#v::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.22)}
+
+/* ===== Шапка ===== */
+header{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px 14px;
+  background:var(--surface-strong);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  flex:none;
+}
+header b{
+  font-size:19px;
+  font-weight:700;
+  flex:1;
+  letter-spacing:-0.02em;
+  background:linear-gradient(90deg,#fff,#d8ceff,#ff9ec2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+header>span{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(255,200,87,0.12);
+  border:1px solid rgba(255,200,87,0.3);
+  color:#ffd982;
+  font-size:13px;
+  font-weight:600;
+  flex:none;
+}
+header button{
+  padding:7px 11px;
+  border-radius:var(--radius-sm);
+  font-size:15px;
+  line-height:1;
+}
+
+/* ===== Основная прокручиваемая область ===== */
+#v{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:2px 2px 6px;
+}
+#v>*{flex:none}
+#v>div:empty{display:none}
+
+/* ===== Базовые элементы управления ===== */
+button,input,select{
+  font:inherit;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:11px 14px;
+  min-width:0;
+  transition:background .18s ease,border-color .18s ease,transform .12s ease,box-shadow .18s ease;
+}
+button{
+  cursor:pointer;
+  font-weight:500;
+}
+button:hover:not(:disabled){
+  background:var(--surface-hover);
+  border-color:var(--border-strong);
+}
+button:active:not(:disabled){
+  transform:scale(0.97);
+}
+button:disabled{
+  opacity:.42;
+  cursor:not-allowed;
+}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--accent-1);
+  outline-offset:2px;
+}
+
+input,select{
+  background:rgba(255,255,255,0.04);
+  outline:none;
+}
+input::placeholder{color:var(--text-muted)}
+input:focus,select:focus{
+  background:rgba(255,255,255,0.07);
+  border-color:rgba(124,92,255,0.65);
+  box-shadow:0 0 0 3px rgba(124,92,255,0.18);
+}
+select option{
+  background:#171720;
+  color:var(--text);
+}
+
+button.go{
+  background:var(--accent-grad);
+  border:0;
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 6px 20px -6px rgba(124,92,255,0.65);
+}
+button.go:hover:not(:disabled){
+  filter:brightness(1.08);
+  box-shadow:0 8px 24px -6px rgba(255,77,141,0.65);
+}
+
+label{
+  font-size:13px;
+  color:var(--text-muted);
+}
+label input:not([type=checkbox]){
+  display:block;
+  width:100%;
+  margin-top:4px;
+}
+
+/* ===== Типографика и вспомогательные классы ===== */
+h1{
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:-0.03em;
+  margin:0;
+  background:linear-gradient(90deg,#fff,#d8ceff,#ff9ec2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+h2{
+  margin:6px 0 0;
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.c{text-align:center}
+.sub{margin:0 0 6px;color:var(--text-muted);font-size:14px}
+.err{margin:0;min-height:20px;color:var(--danger);font-size:13px;text-align:center}
+
+/* ===== Строки списков (чаты, контакты, настройки) ===== */
+.row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  width:100%;
+  padding:11px 12px;
+  border-radius:var(--radius-lg);
+  background:var(--surface);
+  border:1px solid var(--border);
+  margin-bottom:8px;
+}
+.row:last-child{margin-bottom:0}
+.row>div{
+  flex:1;
+  min-width:0;
+}
+.row b{
+  display:block;
+  font-size:15px;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.row>div>div{
+  font-size:13px;
+  color:var(--text-muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-top:2px;
+}
+.meta{
+  margin-left:auto;
+  color:var(--text-muted);
+  font-size:12px;
+  flex:none;
+}
+.badge{
+  background:var(--accent-grad);
+  color:#fff;
+  border-radius:999px;
+  padding:2px 8px;
+  font-size:12px;
+  font-weight:700;
+  min-width:22px;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(255,77,141,0.45);
+  flex:none;
+}
+
+/* ===== Аватары и баннер ===== */
+.ava{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:var(--accent-grad) center/cover no-repeat;
+  display:grid;
+  place-items:center;
+  flex:none;
+  font-weight:700;
+  font-size:17px;
+  color:#fff;
+  position:relative;
+  box-shadow:0 4px 14px rgba(0,0,0,0.35);
+}
+.ava.big{
+  width:98px;
+  height:98px;
+  font-size:38px;
+  margin:-54px auto 0;
+  border:4px solid #101017;
+  box-shadow:0 10px 28px rgba(0,0,0,0.55),0 0 0 2px rgba(124,92,255,0.45);
+}
+.ban{
+  height:128px;
+  border-radius:var(--radius-xl);
+  background:
+    radial-gradient(circle at 20% 20%,rgba(255,255,255,0.22),transparent 45%),
+    linear-gradient(125deg,#241159 0%,#7c5cff 52%,#ff4d8d 100%) center/cover no-repeat;
+  border:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+
+/* ===== Карточки и сетка маркета / подарков ===== */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.025));
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:13px 11px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  font-size:14px;
+  transition:transform .16s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:var(--border-strong);
+}
+.card b{
+  font-size:14px;
+  font-weight:600;
+}
+.card button{
+  width:100%;
+  padding:8px 10px;
+  font-size:13px;
+  border-radius:var(--radius-sm);
+}
+.r2{
+  border-color:rgba(94,162,255,0.5);
+  box-shadow:inset 0 -32px 42px -24px rgba(94,162,255,0.38);
+}
+.r3{
+  border-color:rgba(255,200,87,0.65);
+  box-shadow:inset 0 -34px 44px -22px rgba(255,180,30,0.42);
+}
+
+.g{
+  font-size:52px;
+  height:82px;
+  display:grid;
+  place-items:center;
+  animation:floatGift 2.8s ease-in-out infinite;
+}
+.g svg,.g img{
+  height:78px;
+  width:78px;
+  object-fit:contain;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,0.35));
+}
+.nft{
+  width:100%;
+  border-radius:var(--radius-sm);
+  display:block;
+}
+@keyframes floatGift{
+  50%{transform:translateY(-5px) rotate(3deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .g,.my .blob{animation:none!important}
+}
+
+/* ===== Чипсы и табы ===== */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.chips:empty{display:none}
+.chips button{
+  padding:7px 12px;
+  font-size:13px;
+  border-radius:999px;
+}
+.chips.mine{justify-content:flex-end}
+
+/* ===== Экран чата ===== */
+#msgs{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:4px 0;
+}
+.msg{
+  align-self:flex-end;
+  background:var(--accent-grad);
+  color:#fff;
+  padding:9px 13px;
+  border-radius:18px 18px 5px 18px;
+  max-width:84%;
+  overflow-wrap:anywhere;
+  box-shadow:0 4px 14px rgba(124,92,255,0.28);
+  animation:msgIn .18s ease-out;
+  cursor:pointer;
+}
+.msg.in{
+  align-self:flex-start;
+  background:rgba(255,255,255,0.08);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:18px 18px 18px 5px;
+  box-shadow:none;
+}
+@keyframes msgIn{
+  from{opacity:0;transform:translateY(6px) scale(0.97)}
+  to{opacity:1;transform:none}
+}
+.msg small{
+  display:block;
+  font-size:12px;
+  opacity:.78;
+  margin-bottom:2px;
+}
+.msg .q{
+  border-left:2.5px solid rgba(255,255,255,0.65);
+  padding:2px 0 2px 8px;
+  margin-bottom:5px;
+  border-radius:2px;
+  background:rgba(0,0,0,0.16);
+}
+.msg img{
+  max-width:100%;
+  border-radius:12px;
+  display:block;
+  margin:2px 0;
+}
+.msg audio{
+  width:215px;
+  max-width:100%;
+  height:36px;
+}
+#typing{
+  font-size:12px;
+  color:#b6a2ff;
+  min-height:16px;
+  padding-left:6px;
+}
+
+/* Композер сообщений */
+.comp{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px;
+  background:var(--surface-strong);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-strong);
+  border-radius:24px;
+}
+.comp input{
+  flex:1;
+  width:0;
+  background:transparent;
+  border:0;
+  padding:9px 10px;
+  box-shadow:none!important;
+}
+.comp button{
+  width:40px;
+  height:40px;
+  padding:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  flex:none;
+  border:0;
+  background:rgba(255,255,255,0.06);
+}
+.comp button.go{
+  background:var(--accent-grad);
+}
+#rep:not(:empty){
+  margin-bottom:6px;
+}
+#rep button{
+  font-size:12px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  border-color:rgba(124,92,255,0.35);
+}
+
+/* ===== QR-код и аудио ===== */
+#qr{
+  background:#fff;
+  padding:12px;
+  border-radius:18px;
+  align-self:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.45);
+}
+audio{
+  width:100%;
+  border-radius:999px;
+}
+
+/* ===== Экран авторизации / регистрации ===== */
+.my{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:10px 4px;
+}
+.my .blob{
+  width:88px;
+  height:88px;
+  margin:2vh auto 16px;
+  border-radius:34% 66% 55% 45%/48% 40% 60% 52%;
+  background:var(--accent-grad);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:44px;
+  box-shadow:0 14px 40px -10px rgba(124,92,255,0.75);
+  animation:blob 7s ease-in-out infinite alternate;
+}
+@keyframes blob{
+  to{border-radius:60% 40% 38% 62%/55% 62% 38% 45%;transform:scale(1.04)}
+}
+.my h1{
+  font-size:34px;
+  text-align:center;
+  margin:0 0 4px;
+}
+.my .sub{
+  text-align:center;
+  margin:0 0 14px;
+}
+.dots{
+  display:flex;
+  gap:6px;
+  margin-bottom:14px;
+}
+.dots i{
+  height:5px;
+  flex:1;
+  border-radius:99px;
+  background:rgba(255,255,255,0.12);
+  transition:background .25s ease;
+}
+.dots i.on{
+  background:var(--accent-grad);
+}
+.dots[hidden]{display:none}
+.box{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  padding:20px 16px;
+  border-radius:var(--radius-xl);
+  background:rgba(255,255,255,0.045);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-strong);
+  box-shadow:0 20px 50px -24px rgba(124,92,255,0.55);
+}
+.box label{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:12px;
+  font-weight:500;
+  color:var(--text-muted);
+}
+.box label input{
+  width:100%;
+  font-size:15px;
+  color:var(--text);
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  background:rgba(0,0,0,0.28);
+  border:1px solid var(--border);
+}
+.box [hidden]{display:none}
+.two{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.box>button.go{
+  min-height:50px;
+  border-radius:var(--radius-md);
+  font-size:16px;
+}
+.box .link{
+  background:none;
+  border:0;
+  padding:4px 8px;
+  font-size:13px;
+  color:#c4b5fd;
+  align-self:center;
+}
+.box .link:hover{
+  background:rgba(124,92,255,0.12);
+  color:#fff;
+}
+
+/* ===== Нижняя навигация (тёмный Glassmorphism) ===== */
+nav.tg{
+  display:flex;
+  gap:4px;
+  padding:6px;
+  background:var(--surface-strong);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--border-strong);
+  border-radius:26px;
+  flex:none;
+  box-shadow:0 12px 32px rgba(0,0,0,0.45);
+}
+nav.tg button{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:8px 2px;
+  border:0;
+  border-radius:20px;
+  background:transparent;
+  color:var(--text-muted);
+  transition:background .2s ease,color .2s ease,transform .12s ease;
+}
+nav.tg button:hover{
+  color:var(--text);
+  background:rgba(255,255,255,0.05);
+}
+nav.tg button.on{
+  background:var(--accent-soft);
+  color:#d9ccff;
+  box-shadow:inset 0 0 0 1px rgba(124,92,255,0.35);
+}
+nav.tg span,nav.tg svg{
+  display:block;
+  width:23px;
+  height:23px;
+}
+nav.tg small{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.01em;
+}
+nav.tg .mini{
+  width:24px;
+  height:24px;
+  font-size:11px;
+  color:#fff;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,0.22);
+}
+
+/* ===== Уведомление-тост ===== */
+.toast{
+  position:fixed;
+  top:calc(14px + env(safe-area-inset-top,0px));
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(100% - 28px);
+  max-width:410px;
+  background:rgba(24,24,34,0.94)!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:#fff;
+  border:1px solid rgba(124,92,255,0.45)!important;
+  border-radius:18px;
+  padding:12px 16px;
+  text-align:left;
+  box-shadow:0 16px 40px rgba(0,0,0,0.55);
+  z-index:20;
+  animation:toastIn .22s ease-out;
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translate(-50%,-12px)}
+  to{opacity:1;transform:translate(-50%,0)}
+}
+
+/* ===== Карточка подарка в чате ===== */
+.gift-msg{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:12px 14px;
+  margin:2px 0;
+  min-width:164px;
+  border-radius:18px;
+  background:radial-gradient(circle at 50% 15%,rgba(255,200,87,0.28),rgba(255,77,141,0.14) 55%,rgba(0,0,0,0.28) 100%);
+  border:1px solid rgba(255,217,130,0.45);
+  box-shadow:0 0 28px -8px rgba(255,200,87,0.55),inset 0 0 18px rgba(255,255,255,0.08);
+  position:relative;
+  overflow:hidden;
+}
+.gift-msg::before{
+  content:'';
+  position:absolute;
+  inset:-60%;
+  background:conic-gradient(from 0deg,transparent,rgba(255,217,130,0.22),transparent 35%,rgba(255,77,141,0.22),transparent 70%);
+  animation:giftAura 6s linear infinite;
+  pointer-events:none;
+}
+.gift-msg>*{position:relative;z-index:1}
+.gift-tag{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:2px 9px;
+  border-radius:999px;
+  background:rgba(255,217,130,0.18);
+  border:1px solid rgba(255,217,130,0.4);
+  color:#ffe39e;
+}
+.gift-msg .g{height:70px;font-size:48px}
+.gift-msg .g svg,.gift-msg .g img{height:66px;width:66px}
+.gift-name{font-weight:700;font-size:14px;text-align:center}
+.gift-replay{font-size:11px;opacity:.85}
+@keyframes giftAura{to{transform:rotate(360deg)}}
+
+/* ===== Оверлей анимации полёта и раскрытия подарка ===== */
+.gift-fx{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 50% 45%,rgba(124,92,255,0.34),rgba(7,7,12,0.88) 72%);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  animation:fxFade .28s ease-out;
+}
+.gift-fx.out{opacity:0;transition:opacity .32s ease}
+.gift-stage{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  padding:26px 30px;
+  border-radius:30px;
+  background:rgba(20,20,30,0.85);
+  border:1px solid rgba(255,217,130,0.45);
+  box-shadow:0 24px 70px rgba(0,0,0,0.7),0 0 60px -10px rgba(255,77,141,0.55);
+  animation:giftPop .55s cubic-bezier(.2,1.35,.4,1);
+}
+.gift-stage .g{height:112px;font-size:78px;animation:none}
+.gift-stage .g svg,.gift-stage .g img{height:106px;width:106px}
+.gift-stage b{font-size:20px;letter-spacing:-0.01em}
+.gift-stage small{color:#ffd982;font-weight:600}
+.spark{
+  position:absolute;
+  width:var(--s,8px);
+  height:var(--s,8px);
+  border-radius:50%;
+  background:var(--c,#ffd982);
+  box-shadow:0 0 12px var(--c,#ffd982);
+  animation:sparkFly .95s cubic-bezier(.16,.88,.32,1) forwards;
+  pointer-events:none;
+}
+@keyframes fxFade{from{opacity:0}to{opacity:1}}
+@keyframes giftPop{
+  0%{opacity:0;transform:translateY(130px) scale(0.45) rotate(-14deg)}
+  65%{opacity:1;transform:translateY(-10px) scale(1.08) rotate(4deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(0.5)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25)}
+}
+@media(prefers-reduced-motion:reduce){
+  .gift-msg::before,.gift-fx,.gift-stage,.spark{animation:none!important}
+}
 </style></head><body><div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -230,15 +929,49 @@ function paint(){const box=document.getElementById('msgs');if(!box)return;box.te
   const m=E('div',{className:'msg'+(x.from===me?'':' in'),onclick:e=>{if(e.target.tagName==='AUDIO')return;sel=sel===x.id?null:x.id;paint()}});
   if(mpath?.[0]==='rooms'&&x.from!==me)m.append(E('small',{textContent:'@'+(all[x.from]?.name||'?')}));
   if(x.reply)m.append(E('small',{className:'q',textContent:x.reply}));
+  if(x.gift){
+   const gb=E('div',{className:'gift-msg',onclick:e=>{e.stopPropagation();playGiftAnim(x.gift,x.from===me?'Отправленный подарок':'Подарок для вас')}},
+    E('span',{className:'gift-tag',textContent:'Подарок'}),
+    gift(x.gift),
+    E('div',{className:'gift-name',textContent:x.gift}),
+    E('small',{className:'gift-replay',textContent:'Нажмите для анимации'}));
+   m.append(gb)}
   if(x.img)m.append(E('img',{src:x.img,alt:'Фото'}));if(x.audio)m.append(E('audio',{controls:true,src:x.audio}));
   if(x.text)m.append(E('div',{textContent:x.text}));
   const re=Object.values(x.reactions||{}).join('');if(re)m.append(E('div',{textContent:re}));box.append(m);
   if(sel===x.id){const ref=doc(fs,...mpath,'messages',x.id),a=E('div',{className:'chips'+(x.from===me?' mine':'')});
    ['❤️','👍','😂'].forEach(r=>a.append(btn(r,()=>{sel=null;updateDoc(ref,{['reactions.'+me]:r}).catch(fail_)})));
-   a.append(btn('Ответить',()=>{reply=(x.text||'Вложение').slice(0,60);sel=null;document.getElementById('rep')?.replaceChildren(btn('↩ '+reply+' ✕',()=>{reply=null;document.getElementById('rep').replaceChildren()}));paint()}));
+   a.append(btn('Ответить',()=>{reply=(x.text||(x.gift?'🎁 Подарок: '+x.gift:'Вложение')).slice(0,60);sel=null;document.getElementById('rep')?.replaceChildren(btn('↩ '+reply+' ✕',()=>{reply=null;document.getElementById('rep').replaceChildren()}));paint()}));
    if(x.from===me)a.append(btn('Удалить',()=>{sel=null;const p=peer,isChat=mpath[0]==='chats';deleteDoc(ref).then(()=>{if(isChat)remember(p,'Сообщение удалено')}).catch(fail_)}));
    box.append(a)}});
  box.parentNode.scrollTop=1e9}
+function playGiftAnim(name,caption='Подарок'){
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const fx=E('div',{className:'gift-fx',onclick:()=>closeFx()});
+ const stage=E('div',{className:'gift-stage'},
+  E('span',{className:'gift-tag',textContent:'✦ Искра Gifts'}),
+  gift(name),
+  E('b',{textContent:name}),
+  E('small',{textContent:caption}));
+ if(!reduced){
+  const palette=['#ffd982','#ff4d8d','#7c5cff','#34d399','#5ea2ff'];
+  for(let i=0;i<22;i++){
+   const ang=(Math.PI*2*i)/22+(Math.random()-.5)*.25;
+   const dist=95+Math.random()*115;
+   const sp=E('i',{className:'spark'});
+   sp.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+   sp.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+   sp.style.setProperty('--s',(6+Math.random()*7).toFixed(0)+'px');
+   sp.style.setProperty('--c',palette[i%palette.length]);
+   stage.append(sp);
+  }
+ }
+ fx.append(stage);
+ document.body.append(fx);
+ let closed=false;
+ const closeFx=()=>{if(closed)return;closed=true;fx.classList.add('out');setTimeout(()=>fx.remove(),320)};
+ setTimeout(closeFx,reduced?1100:1850);
+}
 function draw(){
  const app=document.getElementById('app'),old=document.getElementById('v'),at=old&&old.dataset.k===tab+cat?old.scrollTop:0;app.textContent='';
  queueMicrotask(()=>{const n=document.getElementById('v');if(n){n.dataset.k=tab+cat;if(!peer)n.scrollTop=at}});
@@ -257,7 +990,13 @@ function draw(){
   v.append(g,btn('Написать',()=>go(tab,peer.slice(2)),'go'));
   const id=peer.slice(2);if(id!==me){const gs=E('select',{ariaLabel:'Подарок'});Object.entries(GIFTS).forEach(([n,[,c]])=>gs.append(E('option',{value:n,textContent:n+' · ⭐'+c})));
    v.append(btn(u.contacts.includes(id)?'✓ В контактах':'Добавить в контакты',()=>mod(x=>{if(!x.contacts.includes(id))x.contacts.push(id)})),gs,
-    btn('Подарить',()=>{const n=gs.value,c=GIFTS[n][1];if(u.stars<c){note='Не хватает звёзд.';return draw()}const w=writeBatch(fs);w.set(doc(collection(fs,'presents')),{from:me,to:id,gift:n});w.update(doc(fs,'users',me),{stars:u.stars-c});w.commit().catch(fail_);note='Подарок отправлен!';draw()},'go'),
+    btn('Подарить',async()=>{const n=gs.value,c=GIFTS[n][1];if(u.stars<c){note='Не хватает звёзд.';return draw()}
+     const chatId=[me,id].sort().join('_'),w=writeBatch(fs);
+     w.set(doc(collection(fs,'presents')),{from:me,to:id,gift:n});
+     w.update(doc(fs,'users',me),{stars:u.stars-c});
+     w.set(doc(collection(fs,'chats',chatId,'messages')),{from:me,text:'',gift:n,ts:serverTimestamp()});
+     w.set(doc(fs,'dialogs',chatId),{members:[me,id],ts:Date.now(),last:'🎁 Подарок: '+n,from:me,unread:{[id]:increment(1)}},{merge:true});
+     try{await w.commit();note='Подарок отправлен!';playGiftAnim(n,'Отправлено @'+(all[id]?.name||''));draw()}catch(e){fail_()}},'go'),
     btn(isBlocked(me,id)?'Разблокировать':'Заблокировать',()=>mod(x=>{x.blocked=x.blocked||[];x.blocked=x.blocked.includes(id)?x.blocked.filter(i=>i!==id):[...x.blocked,id]})))}
  }else if(peer?.startsWith('r:')){
   const id=peer.slice(2),r=rooms[id],inside=r.members.includes(me),ref=doc(fs,'rooms',id);
