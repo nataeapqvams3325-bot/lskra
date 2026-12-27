@@ -414,6 +414,7 @@ let all={},me=null,isAdmin=false,isMain=false,tab='Чаты',peer=null,note='',o
 let msgs=[],busy=false,dialogs={},rooms={},bots={},presents=[],timer=null,sig='',code=null,first_=true;
 let mpath=null,reply=null,sel=null,sfind='',cat='Подарки',find='',isReg=true;
 let hideActionBar=false,showSearch=false;
+let showAdd=false,addQ='';
 
 const db=()=>all;
 const fail_=()=>{note='Не получилось сохранить. Проверьте правила Firebase и интернет.';draw()};
@@ -566,7 +567,7 @@ async function enter(user){
 }
 
 function open_(t,p){
-  offM?.();offM=null;msgs=[];reply=sel=null;sfind='';mpath=null;hideActionBar=false;showSearch=false;
+  offM?.();offM=null;msgs=[];reply=sel=null;sfind='';mpath=null;hideActionBar=false;showSearch=false;showAdd=false;addQ='';
   const isSpecial=p?.startsWith('p:')||p?.startsWith('bot:');
   const path=p?.startsWith('r:')?(rooms[p.slice(2)]?.members.includes(me)?['rooms',p.slice(2)]:null):p&&!isSpecial?['chats',[me,p].sort().join('_')]:null;
   mpath=path;if(path?.[0]==='chats')read(p);
@@ -783,6 +784,32 @@ function draw(){
     if(showSearch){
       const q=inp('Поиск по сообщениям');q.value=sfind;q.oninput=()=>{sfind=q.value.toLowerCase();paint()};
       app.append(E('div',{className:'tg-search-wrap'},q,btn('✕',()=>{sfind='';showSearch=false;draw()})));
+    }
+    if(isRoom&&(r.owner===me||(r.type==='group'&&r.members.includes(me)))){
+      app.append(btn(showAdd?'✕ Закрыть':'➕ Добавить участников',()=>{showAdd=!showAdd;addQ='';draw()},'go'));
+      if(showAdd){
+        const q=inp('Поиск по имени или @юзернейму');
+        const list=E('div',{style:'display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:35vh'});
+        q.value=addQ;
+        q.style.borderColor='#d1d5db';
+        const fill=()=>{
+          addQ=q.value;
+          const s=addQ.replace('@','').trim().toLowerCase();
+          list.textContent='';
+          Object.keys(d).filter(i=>
+            !r.members.includes(i)&&!d[i].banned&&!isBlocked(i,me)&&
+            (!s||(d[i].names||[]).some(n=>n.includes(s))||(d[i].title||'').toLowerCase().includes(s))
+          ).forEach(i=>list.append(btn('➕ '+(d[i].title||d[i].name)+' · @'+d[i].name,()=>{
+            updateDoc(doc(fs,'rooms',peer.slice(2)),{members:arrayUnion(i)})
+              .catch(()=>alert('Не получилось добавить. Проверьте правила Firebase.'));
+            draw();
+          },'row')));
+          if(!list.children.length)list.textContent='Никого не найдено.';
+        };
+        q.oninput=fill;
+        fill();
+        app.append(E('div',{style:'--text:#111827;--muted:#6b7280;color:#111827;background:#fff;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:none'},q,list));
+      }
     }
     app.append(v);
     if(isRoom){
